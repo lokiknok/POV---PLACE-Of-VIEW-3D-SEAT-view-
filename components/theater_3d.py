@@ -13,23 +13,24 @@ import streamlit as st
 _HTML = """
 <div id="pov-root" class="pov-root">
   <div id="pov-stage" class="pov-stage">
+    <div id="pov-css-stage" class="pov-css-stage" style="display:none;"></div>
     <canvas id="pov-canvas" class="pov-canvas"></canvas>
 
     <!-- Top-Left Controls: Seat / Hall / Clear View / Heatmap -->
     <div class="pov-hud-tl">
       <div class="pov-segmented">
         <button id="btn-mode-seat" class="pov-seg-btn active" title="First-person view from selected seat">
-          <span class="ico">👁</span> Seat
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M2 12s3.8-6 10-6 10 6 10 6-3.8 6-10 6-10-6-10-6z" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3" fill="currentColor"/></svg> Seat
         </button>
         <button id="btn-mode-hall" class="pov-seg-btn" title="3D Auditorium Overview">
-          <span class="ico">🧊</span> Hall
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3z" stroke="currentColor" stroke-width="2"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5" stroke="currentColor" stroke-width="1.8"/></svg> Hall
         </button>
       </div>
       <button id="btn-clear-view" class="pov-pill-btn" title="Unobstructed crystal-clear 3D sightline perspective">
-        ✨ Clear View
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" style="vertical-align:-2px;"><path d="M12 2l2.2 6.8L21 11l-6.8 2.2L12 20l-2.2-6.8L3 11l6.8-2.2L12 2z" fill="#67e8f9"/></svg> Clear View
       </button>
       <button id="btn-heatmap" class="pov-pill-btn" title="Color seats by optical POV score (0-100)">
-        🔥 POV Map
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" style="vertical-align:-2px;"><circle cx="12" cy="12" r="9" stroke="#f59e0b" stroke-width="2"/><circle cx="12" cy="12" r="4.5" fill="#10b981"/></svg> POV Map
       </button>
     </div>
 
@@ -37,7 +38,7 @@ _HTML = """
     <div id="pov-hud-tr" class="pov-hud-tr">
       <div id="selected-badges" class="selected-badges"></div>
       <button id="btn-reset-gaze" class="pov-pill-btn pov-reset-btn" title="Re-center gaze at screen">
-        ⌖ Center Gaze
+        Center Gaze
       </button>
     </div>
 
@@ -49,15 +50,18 @@ _HTML = """
       <div id="pov-telemetry" class="pov-telemetry"></div>
       <div id="pov-caption" class="pov-caption">Your view from seat · drag or scroll to look around</div>
       <div class="pov-bottom-actions">
-        <button id="btn-trailer" class="pov-action-btn" style="display:none;">▶ Trailer</button>
-        <button id="btn-fullscreen" class="pov-action-btn" title="Toggle Fullscreen">⛶</button>
+        <button id="btn-trailer" class="pov-action-btn" style="display:none;" title="Play official movie trailer directly on the 3D theater screen">Play Trailer on Screen</button>
+        <button id="btn-trailer-controls" class="pov-action-btn" style="display:none;" title="Toggle YouTube player click controls (mute/seek/pause)">Video Controls</button>
+        <button id="btn-fullscreen" class="pov-action-btn" title="Toggle Fullscreen">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        </button>
       </div>
     </div>
 
     <!-- Trailer Overlay Modal -->
     <div id="trailer-modal" class="trailer-modal" style="display:none;">
       <div class="trailer-box">
-        <button id="btn-close-trailer" class="trailer-close">✕ Close Trailer</button>
+        <button id="btn-close-trailer" class="trailer-close">Close Trailer</button>
         <iframe id="trailer-frame" src="" allow="autoplay; encrypted-media" allowfullscreen></iframe>
       </div>
     </div>
@@ -66,11 +70,11 @@ _HTML = """
     <div id="pov-loading" class="pov-loading">Initializing 3D Cinema POV...</div>
   </div>
 
-  <!-- Synchronized 2D BookMyShow Seat Alignment Grid -->
+  <!-- Synchronized 2D Live Seat Alignment Grid -->
   <div class="pov-map-panel">
     <div class="pov-map-header">
       <div class="pov-map-title-group">
-        <span class="pov-map-title">BookMyShow Live Seat Alignment</span>
+        <span class="pov-map-title">Live Theater Seat Alignment</span>
         <span id="pov-map-subtitle" class="pov-map-subtitle">Click available seats to select (up to 10) · Click a seat badge above to switch POV</span>
       </div>
       <div class="pov-legend">
@@ -91,8 +95,10 @@ _HTML = """
 """
 
 _CSS = """
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@600;700&display=swap');
+
 .pov-root {
-  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   color: #f4f4f6;
   background: #09090d;
   border-radius: 16px;
@@ -100,6 +106,13 @@ _CSS = """
   border: 1px solid rgba(255,255,255,0.08);
   box-shadow: 0 20px 60px rgba(0,0,0,0.65);
   user-select: none;
+}
+.pov-map-title, .seat-badge, .area-label {
+  font-family: 'Outfit', 'Plus Jakarta Sans', sans-serif;
+}
+.seat-btn, .tel-pill {
+  font-family: 'JetBrains Mono', 'Plus Jakarta Sans', monospace;
+  font-variant-numeric: tabular-nums;
 }
 
 .pov-stage {
@@ -116,10 +129,32 @@ _CSS = """
 }
 
 .pov-canvas {
+  position: relative;
+  z-index: 2;
   width: 100%;
   height: 100%;
   display: block;
   cursor: grab;
+}
+.pov-css-stage {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  overflow: hidden;
+  pointer-events: none;
+}
+.pov-stage.video-controls-on .pov-canvas {
+  pointer-events: none;
+}
+.pov-stage.video-controls-on .pov-css-stage {
+  z-index: 3;
+  pointer-events: auto;
+}
+.pov-action-btn.active {
+  background: linear-gradient(135deg, #ff4d79, #8b5cf6);
+  border-color: #f472b6;
+  color: #ffffff;
+  box-shadow: 0 0 16px rgba(255, 77, 121, 0.45);
 }
 .pov-canvas:active {
   cursor: grabbing;
@@ -161,16 +196,16 @@ _CSS = """
   gap: 5px;
 }
 .pov-seg-btn.active {
-  background: #f5f5f7;
-  color: #111218;
-  box-shadow: 0 3px 14px rgba(255,255,255,0.22);
+  background: linear-gradient(135deg, #ffffff, #e0e7ff);
+  color: #0b1024;
+  box-shadow: 0 4px 16px rgba(103, 232, 249, 0.35);
 }
 
 .pov-pill-btn {
-  background: rgba(18, 18, 26, 0.72);
+  background: rgba(12, 16, 36, 0.78);
   backdrop-filter: blur(16px);
-  border: 1px solid rgba(255,255,255,0.13);
-  color: #e4e5ec;
+  border: 1px solid rgba(139, 92, 246, 0.28);
+  color: #e2e8f0;
   font-size: 12px;
   font-weight: 600;
   padding: 7px 13px;
@@ -180,14 +215,14 @@ _CSS = """
 }
 .pov-pill-btn:hover {
   transform: translateY(-1px);
-  border-color: rgba(255,255,255,0.34);
-  background: rgba(32, 32, 44, 0.88);
+  border-color: rgba(56, 189, 248, 0.55);
+  background: rgba(24, 30, 62, 0.92);
 }
 .pov-pill-btn.active {
-  background: linear-gradient(135deg, #ff5858, #f04848);
-  border-color: #ff7a7a;
+  background: linear-gradient(135deg, #ff4d79, #8b5cf6);
+  border-color: #f472b6;
   color: #fff;
-  box-shadow: 0 0 16px rgba(240, 72, 72, 0.45);
+  box-shadow: 0 0 18px rgba(139, 92, 246, 0.5);
 }
 
 .pov-hud-tr {
@@ -225,10 +260,10 @@ _CSS = """
   transform: translateY(-1px);
 }
 .seat-badge.active-pov {
-  background: #f24c4c;
-  border-color: #ff7a7a;
+  background: linear-gradient(135deg, #ff4d79, #8b5cf6);
+  border-color: #f472b6;
   color: #ffffff;
-  box-shadow: 0 4px 16px rgba(242, 76, 76, 0.48);
+  box-shadow: 0 4px 16px rgba(255, 77, 121, 0.48);
 }
 .seat-badge.sold-preview {
   background: rgba(55, 58, 72, 0.88);
@@ -297,17 +332,18 @@ _CSS = """
 }
 
 .pov-caption {
-  position: absolute;
-  left: 50%;
-  bottom: 2px;
-  transform: translateX(-50%);
-  font-size: 12px;
-  color: rgba(235, 236, 244, 0.75);
-  background: rgba(10, 10, 14, 0.55);
-  padding: 4px 12px;
+  flex: 1 1 auto;
+  min-width: 0;
+  text-align: center;
+  font-size: 11.5px;
+  color: rgba(235, 236, 244, 0.78);
+  background: rgba(10, 10, 14, 0.58);
+  padding: 5px 12px;
   border-radius: 999px;
   backdrop-filter: blur(8px);
   white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
   pointer-events: none;
 }
 
@@ -386,10 +422,10 @@ _CSS = """
   cursor: pointer;
 }
 
-/* 2D BookMyShow Seat Map */
+/* 2D Live Seat Alignment Grid */
 .pov-map-panel {
-  background: #0e0f15;
-  border-top: 1px solid rgba(255,255,255,0.08);
+  background: linear-gradient(180deg, #0e1328 0%, #090c1a 100%);
+  border-top: 1px solid rgba(139, 92, 246, 0.25);
   padding: 16px 18px 20px;
 }
 .pov-map-header {
@@ -581,15 +617,139 @@ async function loadThree() {
     "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js",
     "https://unpkg.com/three@0.169.0/build/three.module.js",
   ];
-  for (const url of cdns) {
+  for (const coreUrl of cdns) {
     try {
-      THREE_MOD = await import(url);
+      THREE_MOD = await import(coreUrl);
       return THREE_MOD;
     } catch (e) {
-      console.warn("Three.js CDN load failed:", url, e);
+      console.warn("Three.js CDN load failed:", coreUrl, e);
     }
   }
   throw new Error("Unable to load Three.js WebGL library.");
+}
+
+function createCSS3D(THREE) {
+  class CSS3DObject extends THREE.Object3D {
+    constructor(element = document.createElement("div")) {
+      super();
+      this.isCSS3DObject = true;
+      this.element = element;
+      this.element.style.position = "absolute";
+      this.element.style.userSelect = "none";
+      this.element.setAttribute("draggable", false);
+      this.addEventListener("removed", function () {
+        this.traverse(function (object) {
+          if (object.element instanceof Element && object.element.parentNode !== null) {
+            object.element.parentNode.removeChild(object.element);
+          }
+        });
+      });
+    }
+  }
+
+  class CSS3DRenderer {
+    constructor() {
+      let _width = 900;
+      let _height = 490;
+      let _widthHalf = 450;
+      let _heightHalf = 245;
+      const cache = { camera: { style: "" }, objects: new WeakMap() };
+
+      const domElement = document.createElement("div");
+      domElement.style.overflow = "hidden";
+      this.domElement = domElement;
+
+      const viewElement = document.createElement("div");
+      viewElement.style.transformOrigin = "0 0";
+      viewElement.style.pointerEvents = "none";
+      domElement.appendChild(viewElement);
+
+      const cameraElement = document.createElement("div");
+      cameraElement.style.transformStyle = "preserve-3d";
+      viewElement.appendChild(cameraElement);
+
+      const epsilon = (v) => (Math.abs(v) < 1e-10 ? 0 : v);
+
+      const getCameraCSSMatrix = (matrix) => {
+        const e = matrix.elements;
+        return (
+          "matrix3d(" +
+          epsilon(e[0]) + "," + epsilon(-e[1]) + "," + epsilon(e[2]) + "," + epsilon(e[3]) + "," +
+          epsilon(e[4]) + "," + epsilon(-e[5]) + "," + epsilon(e[6]) + "," + epsilon(e[7]) + "," +
+          epsilon(e[8]) + "," + epsilon(-e[9]) + "," + epsilon(e[10]) + "," + epsilon(e[11]) + "," +
+          epsilon(e[12]) + "," + epsilon(-e[13]) + "," + epsilon(e[14]) + "," + epsilon(e[15]) +
+          ")"
+        );
+      };
+
+      const getObjectCSSMatrix = (matrix) => {
+        const e = matrix.elements;
+        return (
+          "translate(-50%,-50%)" +
+          "matrix3d(" +
+          epsilon(e[0]) + "," + epsilon(e[1]) + "," + epsilon(e[2]) + "," + epsilon(e[3]) + "," +
+          epsilon(-e[4]) + "," + epsilon(-e[5]) + "," + epsilon(-e[6]) + "," + epsilon(-e[7]) + "," +
+          epsilon(e[8]) + "," + epsilon(e[9]) + "," + epsilon(e[10]) + "," + epsilon(e[11]) + "," +
+          epsilon(e[12]) + "," + epsilon(e[13]) + "," + epsilon(e[14]) + "," + epsilon(e[15]) +
+          ")"
+        );
+      };
+
+      const renderObject = (object) => {
+        if (object.visible === false) {
+          if (object.isCSS3DObject) object.element.style.display = "none";
+          return;
+        }
+        if (object.isCSS3DObject) {
+          const element = object.element;
+          element.style.display = "";
+          const style = getObjectCSSMatrix(object.matrixWorld);
+          const cached = cache.objects.get(object);
+          if (cached === undefined || cached.style !== style) {
+            element.style.transform = style;
+            cache.objects.set(object, { style });
+          }
+          if (element.parentNode !== cameraElement) {
+            cameraElement.appendChild(element);
+          }
+        }
+        for (let i = 0, l = object.children.length; i < l; i++) {
+          renderObject(object.children[i]);
+        }
+      };
+
+      this.setSize = (width, height) => {
+        _width = width;
+        _height = height;
+        _widthHalf = width / 2;
+        _heightHalf = height / 2;
+        domElement.style.width = width + "px";
+        domElement.style.height = height + "px";
+        viewElement.style.width = width + "px";
+        viewElement.style.height = height + "px";
+        cameraElement.style.width = width + "px";
+        cameraElement.style.height = height + "px";
+      };
+
+      this.render = (scene, camera) => {
+        const fov = camera.projectionMatrix.elements[5] * _heightHalf;
+        if (scene.matrixWorldAutoUpdate === true) scene.updateMatrixWorld();
+        if (camera.parent === null && camera.matrixWorldAutoUpdate === true) camera.updateMatrixWorld();
+
+        const cameraCSSMatrix =
+          "scale(1)translateZ(" + fov + "px)" + getCameraCSSMatrix(camera.matrixWorldInverse);
+        const perspective = camera.isPerspectiveCamera ? "perspective(" + fov + "px) " : "";
+        const style = perspective + cameraCSSMatrix + "translate(" + _widthHalf + "px," + _heightHalf + "px)";
+        if (cache.camera.style !== style) {
+          cameraElement.style.transform = style;
+          cache.camera.style = style;
+        }
+        renderObject(scene);
+      };
+    }
+  }
+
+  return { CSS3DObject, CSS3DRenderer };
 }
 
 function scoreColorHex(score) {
@@ -606,6 +766,7 @@ class PovCinemaEngine {
     this.data = component.data || {};
 
     this.stageEl = rootEl.querySelector("#pov-stage");
+    this.cssStageEl = rootEl.querySelector("#pov-css-stage");
     this.canvas = rootEl.querySelector("#pov-canvas");
     this.tooltipEl = rootEl.querySelector("#pov-tooltip");
     this.loadingEl = rootEl.querySelector("#pov-loading");
@@ -614,12 +775,15 @@ class PovCinemaEngine {
     this.badgesEl = rootEl.querySelector("#selected-badges");
     this.seatGridEl = rootEl.querySelector("#pov-seat-grid");
     this.trailerBtn = rootEl.querySelector("#btn-trailer");
+    this.trailerControlsBtn = rootEl.querySelector("#btn-trailer-controls");
     this.trailerModal = rootEl.querySelector("#trailer-modal");
     this.trailerFrame = rootEl.querySelector("#trailer-frame");
 
     this.viewMode = "seat";      // "seat" | "hall"
     this.clearView = false;
     this.heatmapMode = false;
+    this.trailerPlaying = false;
+    this.videoControlsActive = false;
 
     this.selectedKeys = [];
     this.activeSeatKey = null;
@@ -733,13 +897,31 @@ class PovCinemaEngine {
     this.trailerBtn.onclick = () => {
       const tid = this.data?.movie?.trailerId;
       if (!tid) return;
-      this.trailerFrame.src = `https://www.youtube.com/embed/${tid}?autoplay=1&rel=0`;
-      this.trailerModal.style.display = "flex";
+      if (this.cssRenderer && this.cssIframe && this.screenMesh) {
+        if (this.trailerPlaying) {
+          this._stopScreenTrailer();
+        } else {
+          this._startScreenTrailer(tid);
+        }
+      } else {
+        this.trailerFrame.src = `https://www.youtube.com/embed/${tid}?autoplay=1&rel=0`;
+        this.trailerModal.style.display = "flex";
+      }
     };
+
+    if (this.trailerControlsBtn) {
+      this.trailerControlsBtn.onclick = () => {
+        this.videoControlsActive = !this.videoControlsActive;
+        this.stageEl.classList.toggle("video-controls-on", this.videoControlsActive);
+        this.trailerControlsBtn.classList.toggle("active", this.videoControlsActive);
+        this.trailerControlsBtn.textContent = this.videoControlsActive ? "3D Drag Mode" : "Video Controls";
+      };
+    }
 
     btnCloseTrailer.onclick = () => {
       this.trailerFrame.src = "";
       this.trailerModal.style.display = "none";
+      this._stopScreenTrailer();
     };
 
     // Canvas mouse & wheel interactions
@@ -821,12 +1003,76 @@ class PovCinemaEngine {
     this.renderer = new THREE.WebGLRenderer({
       canvas: this.canvas,
       antialias: true,
+      alpha: true,
       powerPreference: "high-performance",
     });
+    this.renderer.setClearColor(0x060609, 1.0);
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     this.renderer.setSize(w, h, false);
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
     this.renderer.toneMappingExposure = 1.15;
+
+    if (this.cssStageEl) {
+      const CSS3D = createCSS3D(THREE);
+      this.cssRenderer = new CSS3D.CSS3DRenderer();
+      this.cssRenderer.setSize(w, h);
+      this.cssRenderer.domElement.style.position = "absolute";
+      this.cssRenderer.domElement.style.top = "0";
+      this.cssRenderer.domElement.style.left = "0";
+      this.cssRenderer.domElement.style.pointerEvents = "none";
+      this.cssStageEl.innerHTML = "";
+      this.cssStageEl.appendChild(this.cssRenderer.domElement);
+      this.cssScene = new THREE.Scene();
+
+      // Persistent container + iframe created once so switching seats NEVER reloads playback
+      this.cssHolder = document.createElement("div");
+      this.cssHolder.style.width = "960px";
+      this.cssHolder.style.height = "410px";
+      this.cssHolder.style.background = "#000000";
+      this.cssHolder.style.overflow = "hidden";
+      this.cssHolder.style.pointerEvents = "inherit";
+
+      this.cssIframe = document.createElement("iframe");
+      this.cssIframe.style.width = "100%";
+      this.cssIframe.style.height = "100%";
+      this.cssIframe.style.border = "none";
+      this.cssIframe.style.display = "block";
+      this.cssIframe.setAttribute("allow", "autoplay; encrypted-media; picture-in-picture; fullscreen");
+      this.cssIframe.addEventListener("load", () => {
+        if (!this.trailerPlaying || !this.cssIframe?.contentWindow) return;
+        try {
+          this.cssIframe.contentWindow.postMessage(
+            JSON.stringify({ event: "listening", id: "pov3d" }),
+            "*"
+          );
+        } catch {}
+      });
+      this.cssHolder.appendChild(this.cssIframe);
+
+      this.trailerCandidateIdx = 0;
+      this._onYtMessage = (e) => {
+        if (this.disposed || !this.trailerPlaying) return;
+        if (!e.origin || !e.origin.includes("youtube")) return;
+        let msg = e.data;
+        if (typeof msg === "string") {
+          try { msg = JSON.parse(msg); } catch { return; }
+        }
+        if (!msg || typeof msg !== "object") return;
+        const errCode = msg.event === "onError" ? Number(msg.info) : 0;
+        const vd = msg.info?.videoData;
+        const blocked = (
+          [100, 101, 150, 152].includes(errCode) ||
+          (vd && (vd.isPlayable === false || vd.errorCode === "auth"))
+        );
+        if (blocked) {
+          this._advanceTrailerCandidate();
+        }
+      };
+      window.addEventListener("message", this._onYtMessage);
+
+      this.cssObj = new CSS3D.CSS3DObject(this.cssHolder);
+      this.cssScene.add(this.cssObj);
+    }
 
     this.raycaster = new THREE.Raycaster();
     this.pointerNDC = new THREE.Vector2();
@@ -847,8 +1093,75 @@ class PovCinemaEngine {
       this.camera.aspect = rw / rh;
       this.camera.updateProjectionMatrix();
       this.renderer.setSize(rw, rh, false);
+      this.cssRenderer?.setSize(rw, rh);
     });
     this._resizeObserver.observe(this.stageEl);
+  }
+
+  _getTrailerCandidates() {
+    const raw = Array.isArray(this.data?.movie?.trailerCandidates)
+      ? this.data.movie.trailerCandidates
+      : [];
+    const primary = this.data?.movie?.trailerId || "";
+    const out = [];
+    if (primary) out.push(primary);
+    raw.forEach((id) => { if (id && !out.includes(id)) out.push(id); });
+    return out;
+  }
+
+  _advanceTrailerCandidate() {
+    const cands = this._getTrailerCandidates();
+    if (this.trailerCandidateIdx + 1 < cands.length) {
+      this.trailerCandidateIdx += 1;
+      const nextId = cands[this.trailerCandidateIdx];
+      this.cssIframe.src = `https://www.youtube.com/embed/${nextId}?enablejsapi=1&autoplay=1&rel=0&modestbranding=1&playsinline=1&iv_load_policy=3`;
+    }
+  }
+
+  _startScreenTrailer(tid) {
+    const cands = this._getTrailerCandidates();
+    const startId = cands[0] || tid;
+    if (!startId || !this.cssRenderer || !this.cssIframe || !this.screenMesh) return;
+    this.trailerCandidateIdx = 0;
+    this.trailerPlaying = true;
+    this.videoControlsActive = false;
+    this.stageEl.classList.remove("video-controls-on");
+    this.screenMesh.material = this.cutoutScreenMat;
+    this.screenMesh.renderOrder = -1;
+    if (this.projectorBeam) this.projectorBeam.visible = false;
+    this.cssStageEl.style.display = "block";
+    const targetSrc = `https://www.youtube.com/embed/${startId}?enablejsapi=1&autoplay=1&rel=0&modestbranding=1&playsinline=1&iv_load_policy=3`;
+    if (this.cssIframe.src !== targetSrc) {
+      this.cssIframe.src = targetSrc;
+    }
+    this.trailerBtn.textContent = "Stop Trailer";
+    this.trailerBtn.classList.add("active");
+    if (this.trailerControlsBtn) {
+      this.trailerControlsBtn.style.display = "inline-flex";
+      this.trailerControlsBtn.classList.remove("active");
+      this.trailerControlsBtn.textContent = "Video Controls";
+    }
+  }
+
+  _stopScreenTrailer() {
+    this.trailerPlaying = false;
+    this.videoControlsActive = false;
+    this.stageEl?.classList.remove("video-controls-on");
+    if (this.screenMesh && this.posterScreenMat) {
+      this.screenMesh.material = this.posterScreenMat;
+      this.screenMesh.renderOrder = 0;
+    }
+    if (this.projectorBeam) this.projectorBeam.visible = true;
+    if (this.cssStageEl) this.cssStageEl.style.display = "none";
+    if (this.cssIframe) this.cssIframe.src = "";
+    if (this.trailerBtn) {
+      this.trailerBtn.textContent = "Play Trailer on Screen";
+      this.trailerBtn.classList.remove("active");
+    }
+    if (this.trailerControlsBtn) {
+      this.trailerControlsBtn.style.display = "none";
+      this.trailerControlsBtn.classList.remove("active");
+    }
   }
 
   updateData(newData, forceRebuild = false) {
@@ -871,6 +1184,7 @@ class PovCinemaEngine {
     }
 
     if (forceRebuild || prevKey !== nextKey) {
+      this._stopScreenTrailer();
       this.selectedKeys = Array.isArray(this.data.selectedSeats) ? [...this.data.selectedSeats] : [];
       this.activeSeatKey = this.selectedKeys.includes(this.data.activeSeatKey)
         ? this.data.activeSeatKey
@@ -1175,10 +1489,31 @@ class PovCinemaEngine {
     this.auditoriumGroup.add(stageMesh);
 
     const screenTex = this._buildScreenTexture();
-    const screenMat = new THREE.MeshBasicMaterial({ map: screenTex });
-    const screenMesh = new THREE.Mesh(new THREE.PlaneGeometry(sw, sh), screenMat);
-    screenMesh.position.set(0, scy, 0.0);
-    this.auditoriumGroup.add(screenMesh);
+    this.posterScreenMat = new THREE.MeshBasicMaterial({ map: screenTex });
+    this.cutoutScreenMat = new THREE.MeshBasicMaterial({
+      color: 0x000000,
+      opacity: 0,
+      transparent: true,
+      blending: THREE.NoBlending,
+      fog: false,
+      side: THREE.FrontSide,
+    });
+    this.screenMesh = new THREE.Mesh(
+      new THREE.PlaneGeometry(sw, sh),
+      this.trailerPlaying ? this.cutoutScreenMat : this.posterScreenMat
+    );
+    this.screenMesh.renderOrder = this.trailerPlaying ? -1 : 0;
+    this.screenMesh.position.set(0, scy, 0.0);
+    this.auditoriumGroup.add(this.screenMesh);
+
+    if (this.cssObj && this.cssHolder) {
+      const frameW = 960;
+      const frameH = Math.max(320, Math.round(960 * (sh / sw)));
+      this.cssHolder.style.width = `${frameW}px`;
+      this.cssHolder.style.height = `${frameH}px`;
+      this.cssObj.position.set(0, scy, 0.0);
+      this.cssObj.scale.set(sw / frameW, sh / frameH, 1);
+    }
 
     // Subtle atmospheric projector beam from rear booth toward screen
     const beamLen = Math.max(8, D - 2.0);
@@ -1194,6 +1529,8 @@ class PovCinemaEngine {
     const beam = new THREE.Mesh(beamGeo, beamMat);
     beam.rotation.x = -Math.PI / 2;
     beam.position.set(0, (H - 0.6 + scy) / 2, beamLen / 2 + 0.5);
+    beam.visible = !this.trailerPlaying;
+    this.projectorBeam = beam;
     this.auditoriumGroup.add(beam);
 
     // Pleated side curtains & speaker towers flanking screen
@@ -1487,6 +1824,13 @@ class PovCinemaEngine {
     this.camera.position.set(this.camPos.x, this.camPos.y, this.camPos.z);
     this.camera.lookAt(this.camTarget.x, this.camTarget.y, this.camTarget.z);
     this.renderer.render(this.scene, this.camera);
+    if (this.trailerPlaying && this.cssRenderer && this.cssScene) {
+      const inFront = this.camera.position.z > 0.2;
+      this.cssStageEl.style.display = inFront ? "block" : "none";
+      if (inFront) {
+        this.cssRenderer.render(this.cssScene, this.camera);
+      }
+    }
   }
 
   _pickSeatAtEvent(e) {
@@ -1666,7 +2010,7 @@ class PovCinemaEngine {
       if (!s) return;
       const b = document.createElement("button");
       b.className = "seat-badge" + (key === this.activeSeatKey ? " active-pov" : "");
-      b.textContent = key === this.activeSeatKey ? `👁 ${s.label}` : s.label;
+      b.textContent = key === this.activeSeatKey ? `POV · ${s.label}` : s.label;
       b.title = `Switch 3D POV to selected seat ${s.label} (${s.areaName} ₹${s.price})`;
       b.onclick = () => this._switchPovToSelectedSeat(key);
       this.badgesEl.appendChild(b);
@@ -1804,6 +2148,7 @@ class PovCinemaEngine {
 
   dispose() {
     this.disposed = true;
+    if (this._onYtMessage) window.removeEventListener("message", this._onYtMessage);
     this._resizeObserver?.disconnect();
     this.renderer?.dispose();
   }

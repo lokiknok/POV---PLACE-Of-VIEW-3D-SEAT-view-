@@ -424,7 +424,7 @@ def fetch_event_venue_layout(
             }
 
     if not cat_meta:
-        raise EventScraperError("No live ticket zones or stands returned by BookMyShow for this session.")
+        raise EventScraperError("No live ticket zones or stands returned for this session.")
 
     # 2. Live per-stand seat summary (for stadiums / aerial venues)
     stand_seats_summary: dict[str, str] = {}

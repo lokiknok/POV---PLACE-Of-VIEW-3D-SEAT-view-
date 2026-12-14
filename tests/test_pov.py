@@ -25,6 +25,14 @@ from scraper.bms_events import (
     fetch_event_venue_layout,
     fetch_events_for_city,
 )
+from scraper.district_client import (
+    build_secondary_auditorium_layout,
+    build_secondary_event_venue_layout,
+    fetch_secondary_event_sessions,
+    fetch_secondary_events_for_city,
+    fetch_secondary_movies_for_city,
+    fetch_secondary_showtimes,
+)
 from utils.pov_math import recommend_best_seats
 
 
@@ -241,5 +249,30 @@ def test_live_bms_stadium_and_events():
         event_title="Indian Super League Football Match",
     )
     assert football_lay["arena"]["sportType"] == "football"
+
+
+def test_live_secondary_feed_movies_events_activities():
+    mvs = fetch_secondary_movies_for_city("coimbatore", max_movies=8)
+    assert len(mvs) > 0
+    found_showtimes = False
+    for m in mvs[:5]:
+        st_data = fetch_secondary_showtimes(m["secondaryUrl"])
+        if st_data["venues"]:
+            lay = build_secondary_auditorium_layout(st_data["venues"][0]["showtimes"][0], format_label="2D")
+            assert lay["stats"]["availableSeats"] > 0
+            assert len(lay["rows"]) > 0
+            found_showtimes = True
+            break
+    assert found_showtimes
+
+    evs = fetch_secondary_events_for_city("chennai", category="events", max_items=6)
+    assert len(evs) > 0
+    sessions = fetch_secondary_event_sessions(evs[0])
+    assert len(sessions) > 0
+    alay = build_secondary_event_venue_layout(sessions[0], category="events", event_title=evs[0]["title"])
+    assert alay["stats"]["totalZones"] > 0
+
+    acts = fetch_secondary_events_for_city("chennai", category="activities", max_items=6)
+    assert len(acts) > 0
 
 

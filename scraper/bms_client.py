@@ -17,6 +17,7 @@ import json
 import re
 import uuid
 from typing import Any
+from urllib.parse import quote_plus
 
 import requests
 from bs4 import BeautifulSoup
@@ -452,7 +453,7 @@ def parse_bms_seat_string(
 ) -> dict[str, Any]:
     """Parse decrypted BookMyShow `areaInfo||rowInfo` string into structured 2D+3D layout."""
     if "||" not in raw_str:
-        raise BookMyShowScraperError("Unexpected BookMyShow seat layout format.")
+        raise BookMyShowScraperError("Unexpected live seat layout format.")
 
     area_part, row_part = raw_str.split("||", 1)
 
@@ -624,14 +625,57 @@ def fetch_seat_layout(
     resp.raise_for_status()
     bms = resp.json().get("BookMyShow", {})
     if str(bms.get("blnSuccess", "false")).lower() != "true":
-        msg = bms.get("strException") or "BookMyShow did not return a seat layout for this showtime."
+        msg = bms.get("strException") or "No live seat layout was returned for this showtime."
         raise BookMyShowScraperError(msg)
 
     sdata = bms.get("strData", "")
     if not sdata or not isinstance(sdata, str):
-        raise BookMyShowScraperError("Empty encrypted seat layout returned by BookMyShow.")
+        raise BookMyShowScraperError("Empty encrypted seat layout returned for this showtime.")
 
     decrypted = _decrypt_bms_seat_data(sdata)
     return parse_bms_seat_string(
         decrypted, categories=categories, format_label=format_label
     )
+
+
+def fetch_trailer_candidates(
+    movie_title: str, primary_id: str = "", limit: int = 6
+) -> list[str]:
+    """Return ordered unique 11-char YouTube IDs for a movie trailer.
+
+    Includes *primary_id* first (if valid) followed by live YouTube search
+    results so the 3D theater player can auto-advance if a studio blocks
+    third-party iframe embedding (YouTube error 150 / 101).
+    """
+    seen: list[str] = []
+    if primary_id and re.fullmatch(r"[A-Za-z0-9_-]{11}", primary_id.strip()):
+        seen.append(primary_id.strip())
+
+    title = re.sub(r"\s+", " ", (movie_title or "").strip())
+    if title:
+        q = quote_plus(f"{title} official trailer")
+        url = f"https://www.youtube.com/results?search_query={q}"
+        try:
+            resp = requests.get(
+                url,
+                headers={
+                    "User-Agent": UA,
+                    "Accept-Language": "en-US,en;q=0.9",
+                },
+                timeout=6,
+            )
+            if resp.status_code == 200:
+                for vid in re.findall(r'"videoId":"([A-Za-z0-9_-]{11})"', resp.text):
+                    if vid not in seen:
+                        seen.append(vid)
+                        if len(seen) >= limit:
+                            break
+        except Exception:
+            pass
+    return seen[:limit]
+
+
+def fetch_trailer_youtube_id(movie_title: str) -> str:
+    """Resolve an 11-char YouTube trailer ID for a movie title when feed metadata omits one."""
+    cands = fetch_trailer_candidates(movie_title, limit=1)
+    return cands[0] if cands else ""

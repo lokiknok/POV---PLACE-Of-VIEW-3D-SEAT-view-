@@ -21,23 +21,23 @@ _HTML = """
     <div class="arena-hud-tl">
       <div class="arena-segmented">
         <button id="abtn-mode-pov" class="arena-seg-btn active" title="First-person view from selected seat / stand">
-          <span>👁</span> Seat POV
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M2 12s3.8-6 10-6 10 6 10 6-3.8 6-10 6-10-6-10-6z" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3" fill="currentColor"/></svg> Seat POV
         </button>
         <button id="abtn-mode-aerial" class="arena-seg-btn" title="360° 3D Stadium / Arena Overview">
-          <span>🛰️</span> Aerial 3D
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><ellipse cx="12" cy="12" rx="9" ry="5" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="2.5" fill="currentColor"/></svg> Aerial 3D
         </button>
       </div>
       <button id="abtn-clear-view" class="arena-pill-btn" title="Highlight sightline rays to pitch/stage">
-        ✨ Sightline
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" style="vertical-align:-2px;"><path d="M4 20L20 4M20 4h-6M20 4v6" stroke="#67e8f9" stroke-width="2.2" stroke-linecap="round"/></svg> Sightline
       </button>
       <button id="abtn-heatmap" class="arena-pill-btn" title="Color stands by optical POV score (0-100)">
-        🔥 POV Map
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" style="vertical-align:-2px;"><circle cx="12" cy="12" r="9" stroke="#f59e0b" stroke-width="2"/><circle cx="12" cy="12" r="4.5" fill="#10b981"/></svg> POV Map
       </button>
     </div>
 
     <div class="arena-hud-tr">
       <div id="arena-selected-badge" class="arena-selected-badge">Select a stand & seat below</div>
-      <button id="abtn-reset-gaze" class="arena-pill-btn" title="Re-center gaze">⌖ Center</button>
+      <button id="abtn-reset-gaze" class="arena-pill-btn" title="Re-center gaze">Center</button>
     </div>
 
     <div id="arena-tooltip" class="arena-tooltip" style="display:none;"></div>
@@ -46,14 +46,16 @@ _HTML = """
       <div id="arena-telemetry" class="arena-telemetry"></div>
       <div id="arena-caption" class="arena-caption">Drag to look around · Click any seat in 3D or below for exact POV</div>
       <div class="arena-bottom-actions">
-        <button id="abtn-trailer" class="arena-action-btn" style="display:none;">▶ Preview</button>
-        <button id="abtn-fullscreen" class="arena-action-btn" title="Toggle Fullscreen">⛶</button>
+        <button id="abtn-trailer" class="arena-action-btn" style="display:none;">Preview</button>
+        <button id="abtn-fullscreen" class="arena-action-btn" title="Toggle Fullscreen">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        </button>
       </div>
     </div>
 
     <div id="arena-trailer-modal" class="arena-trailer-modal" style="display:none;">
       <div class="arena-trailer-box">
-        <button id="abtn-close-trailer" class="arena-trailer-close">✕ Close</button>
+        <button id="abtn-close-trailer" class="arena-trailer-close">Close</button>
         <iframe id="arena-trailer-frame" src="" allow="autoplay; encrypted-media" allowfullscreen></iframe>
       </div>
     </div>
@@ -65,7 +67,7 @@ _HTML = """
   <div class="arena-map-panel">
     <div class="arena-map-header">
       <div>
-        <div class="arena-map-title">Live BookMyShow Stands & Interactive Seat Map</div>
+        <div class="arena-map-title">Live Stands & Interactive Seat Map</div>
         <div id="arena-map-subtitle" class="arena-map-subtitle">Step 1: Click an open stand/zone · Step 2: Pick your exact seats for 3D POV</div>
       </div>
       <div class="arena-legend">
@@ -94,8 +96,10 @@ _HTML = """
 """
 
 _CSS = """
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@600;700&display=swap');
+
 .arena-root {
-  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   color: #f4f4f6;
   background: #090a10;
   border-radius: 16px;
@@ -103,6 +107,13 @@ _CSS = """
   border: 1px solid rgba(255,255,255,0.08);
   box-shadow: 0 20px 60px rgba(0,0,0,0.65);
   user-select: none;
+}
+.arena-map-title, .seat-drawer-title, .zone-name, .arena-selected-badge {
+  font-family: 'Outfit', 'Plus Jakarta Sans', sans-serif;
+}
+.st-seat-btn, .atel-pill, .zone-price {
+  font-family: 'JetBrains Mono', 'Plus Jakarta Sans', monospace;
+  font-variant-numeric: tabular-nums;
 }
 .arena-stage {
   position: relative;
@@ -157,14 +168,14 @@ _CSS = """
   gap: 5px;
 }
 .arena-seg-btn.active {
-  background: #ffffff;
-  color: #0f172a;
-  box-shadow: 0 2px 12px rgba(255,255,255,0.25);
+  background: linear-gradient(135deg, #ffffff, #e0f2fe);
+  color: #0b1024;
+  box-shadow: 0 3px 14px rgba(56, 189, 248, 0.35);
 }
 .arena-pill-btn {
-  background: rgba(15, 18, 28, 0.8);
+  background: rgba(12, 16, 36, 0.82);
   backdrop-filter: blur(14px);
-  border: 1px solid rgba(255,255,255,0.16);
+  border: 1px solid rgba(139, 92, 246, 0.3);
   color: #f1f5f9;
   font-size: 12px;
   font-weight: 600;
@@ -174,14 +185,14 @@ _CSS = """
   transition: all 0.18s ease;
 }
 .arena-pill-btn:hover {
-  border-color: rgba(255,255,255,0.4);
-  background: rgba(30, 34, 48, 0.92);
+  border-color: rgba(56, 189, 248, 0.55);
+  background: rgba(24, 30, 62, 0.92);
 }
 .arena-pill-btn.active {
-  background: linear-gradient(135deg, #ff5858, #e11d48);
-  border-color: #fda4af;
+  background: linear-gradient(135deg, #ff4d79, #8b5cf6);
+  border-color: #f472b6;
   color: #fff;
-  box-shadow: 0 0 16px rgba(244, 63, 94, 0.45);
+  box-shadow: 0 0 18px rgba(139, 92, 246, 0.48);
 }
 
 .arena-hud-tr {
@@ -198,10 +209,10 @@ _CSS = """
   border-radius: 999px;
   font-size: 12.5px;
   font-weight: 700;
-  background: rgba(225, 29, 72, 0.92);
-  border: 1px solid #fda4af;
+  background: linear-gradient(135deg, #ff4d79, #8b5cf6);
+  border: 1px solid #f472b6;
   color: #fff;
-  box-shadow: 0 4px 16px rgba(225, 29, 72, 0.42);
+  box-shadow: 0 4px 16px rgba(255, 77, 121, 0.42);
   max-width: 310px;
   white-space: nowrap;
   overflow: hidden;
@@ -329,8 +340,8 @@ _CSS = """
 }
 
 .arena-map-panel {
-  background: #0d0e15;
-  border-top: 1px solid rgba(255,255,255,0.08);
+  background: linear-gradient(180deg, #0e1328 0%, #090c1a 100%);
+  border-top: 1px solid rgba(139, 92, 246, 0.25);
   padding: 16px 18px 20px;
 }
 .arena-map-header {
@@ -358,9 +369,9 @@ _CSS = """
   align-items: start;
 }
 .arena-svg-wrap {
-  background: #0a0b11;
-  border: 1px solid rgba(255,255,255,0.08);
-  border-radius: 12px;
+  background: rgba(11, 15, 32, 0.92);
+  border: 1px solid rgba(56, 189, 248, 0.22);
+  border-radius: 14px;
   padding: 10px;
   display: flex;
   justify-content: center;
@@ -1880,7 +1891,7 @@ class PovArenaEngine {
       this.telemetryEl.innerHTML = "";
     } else {
       const seatTxt = this.activeSeatObj ? ` · Seat ${this.activeSeatObj.label}` : "";
-      this.badgeEl.textContent = `👁 ${z.name}${seatTxt} · ₹${z.price}`;
+      this.badgeEl.textContent = `POV · ${z.name}${seatTxt} · ₹${z.price}`;
       const p = z.pov || {};
       this.telemetryEl.innerHTML = `
         <span class="atel-pill"><strong>${p.score}/100</strong> ${p.label}</span>
